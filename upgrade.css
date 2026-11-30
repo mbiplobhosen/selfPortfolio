@@ -96,3 +96,41 @@ a.bg:focus-visible .bd.on{filter:brightness(.8)}
 @media(max-width:960px){.afolders,.agrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.afolders,.agrid{grid-template-columns:1fr}.afold .afb{padding:14px 16px 16px}}
 .afolders[hidden],#aview[hidden]{display:none!important}
+
+/* ===== v21 · travel map: side text, stat cards, chips (district list removed) ===== */
+.bdm{grid-template-columns:minmax(0,430px) minmax(0,1fr);max-width:1040px;gap:48px;align-items:center}
+.bdmap{position:relative;overflow:hidden}
+.bdmap::before{content:"";position:absolute;right:14px;top:12px;width:86px;height:86px;opacity:.55;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23B58B55' stroke-width='1.2' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='30' stroke-opacity='.45'/%3E%3Ccircle cx='50' cy='50' r='40' stroke-opacity='.25' stroke-dasharray='2 4'/%3E%3Cpath d='M50 12l6 38-6 38-6-38z' stroke-opacity='.6'/%3E%3Cpath d='M12 50l38-6 38 6-38 6z' stroke-opacity='.3'/%3E%3C/svg%3E") center/contain no-repeat}
+.bdmap svg{position:relative;z-index:1}
+.bcap{position:relative;z-index:1;margin:10px 0 2px;text-align:center;color:var(--mute);font-size:.86rem;min-height:1.5em;transition:color .2s}
+.bdside{position:relative;padding:6px 0}
+.bdside::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-26px;height:70px;pointer-events:none;opacity:.5;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 70' preserveAspectRatio='none' fill='none' stroke='%231E7A75' stroke-opacity='.18' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M0 22c60-16 120 16 180 0s120-16 180 0 120 16 180 0 60-8 60-8'/%3E%3Cpath d='M0 44c60-16 120 16 180 0s120-16 180 0 120 16 180 0 60-8 60-8' stroke='%23B58B55'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.bdside>*{position:relative;z-index:1}
+.bq{font-family:var(--serif);font-weight:600;font-size:clamp(1.55rem,2.6vw,2.15rem);line-height:1.25;letter-spacing:-.01em;color:var(--ink);margin:0 0 12px}
+.bsub{color:var(--mute);margin:0 0 22px;max-width:52ch;text-align:left}
+.bstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.bst{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px;box-shadow:0 10px 22px -18px rgba(20,92,89,.5);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.bst .ic{color:var(--gold);font-size:1.25rem;margin-bottom:4px}
+.bst b{font-family:var(--serif);font-size:1.8rem;line-height:1.1;color:var(--teal)}
+.bst b small{font-size:.95rem;color:var(--mute);font-weight:500;margin-left:1px}
+.bst>span{color:var(--mute);font-size:.8rem;line-height:1.3}
+.bst em{display:block;height:4px;border-radius:4px;background:var(--teal-50);margin-top:8px;position:relative}
+.bst em::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.bchips{display:flex;flex-wrap:wrap;gap:8px}
+.bc{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.84rem;font-weight:600;color:var(--ink);cursor:default;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.bc{cursor:pointer}
+.bc .ic{font-size:.8rem;color:var(--teal);margin-left:1px}
+.bc .sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.bc.pend{opacity:.8}
+.bc:hover,.bc:focus-visible{border-color:var(--teal-100);box-shadow:0 8px 18px -12px rgba(20,92,89,.6);outline:none}
+.bdm .sw.gold{background:#C9A06A}.bdm .sw.sky{background:#5C97BC}.bdm .sw.teal{background:#2C7F79}.bdm .sw.pend{background:#E9DCC3}.bdm .sw.rose{background:#CB8C8A}.bdm .sw.sage{background:#8DAE80}.bdm .sw.lav{background:#9B8FC4}
+.bdside .src{display:block;margin-top:16px;color:var(--mute);font-size:.74rem}
+.bg.hl .bd.on{filter:brightness(.82);stroke:#1F2933;stroke-width:2.4;animation:bpulse 1.1s ease-in-out infinite}
+@keyframes bpulse{50%{filter:brightness(.95)}}
+g.bg{cursor:pointer;outline:none}
+g.bg:focus-visible .bd.on{filter:brightness(.8)}
+@media (prefers-reduced-motion:reduce){.bg.hl .bd.on{animation:none}}
+@media(max-width:860px){.bdm{grid-template-columns:1fr;max-width:520px;gap:28px}.bdside{padding:0}.bq{font-size:1.5rem}}
+@media(max-width:420px){.bstats{gap:8px}.bst{padding:12px 10px 14px}.bst b{font-size:1.5rem}.bst>span{font-size:.74rem}}

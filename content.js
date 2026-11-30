@@ -897,13 +897,21 @@ window.SITE = {
     /* ভ্রমণের মানচিত্র: districts = শেপফাইলের জেলার নাম (ইংরেজি বানানে), post = নিচের পোস্টের id */
     map: {
       title: { en: "Places I have been", bn: "যেসব জায়গায় গিয়েছি" },
-      note:  { en: "Tap a highlighted area on the map to read its story.", bn: "মানচিত্রের রঙিন এলাকায় ট্যাপ করলে সেই জায়গার গল্প পড়তে পারবেন।" },
+      note:  { en: "Tap a coloured district to see its name. Districts with a story open it.", bn: "রঙিন জেলায় ট্যাপ করলে নাম দেখা যাবে। যেসব জেলার গল্প আছে, সেগুলো খুলবে।" },
+      /* মানচিত্রের পাশের লেখা: quote = বড় লাইন, sub = নিচের ছোট ব্যাখ্যা। নিজের কথায় বদলাতে পারেন */
+      intro: {
+        quote: { en: "Where I was born, where my roots are, and every road since.", bn: "যেখানে জন্মেছি, যেখানে আমার শেকড়, আর তারপর যত পথ হেঁটেছি।" },
+        sub: { en: "Every coloured district on this map is one I have been to. Thakurgaon is my birthplace, Chapainawabganj is my origin, and the rest are places I went to see.", bn: "মানচিত্রের প্রতিটা রঙিন জেলায় আমি গিয়েছি। ঠাকুরগাঁও আমার জন্মস্থান, চাঁপাইনবাবগঞ্জ আমার শেকড়, বাকিগুলো দেখতে যাওয়া জায়গা।" }
+      },
       soonText: { en: "Story coming soon", bn: "শিগগিরই আসছে" },
       groups: [
-        { districts: ["Panchagarh"], post: "panchagarh", lx: 165, ly: 92, tone: "sky", label: { en: "Panchagarh", bn: "পঞ্চগড়" }, sub: { en: "Panchagarh · Kanchenjunga and tea", bn: "পঞ্চগড় · কাঞ্চনজঙ্ঘা ও চা" } },
-        { districts: ["Thakurgaon"], post: "thakurgaon", lx: 140, ly: 160, tone: "gold", label: { en: "Thakurgaon", bn: "ঠাকুরগাঁও" }, sub: { en: "Thakurgaon · my birthplace", bn: "ঠাকুরগাঁও · আমার জন্মস্থান" } },
+        { districts: ["Panchagarh"], post: "panchagarh", lx: 40, ly: 62, tone: "sky", label: { en: "Panchagarh", bn: "পঞ্চগড়" }, sub: { en: "Panchagarh · Kanchenjunga and tea", bn: "পঞ্চগড় · কাঞ্চনজঙ্ঘা ও চা" } },
+        { districts: ["Thakurgaon"], post: "thakurgaon", lx: 20, ly: 178, tone: "gold", label: { en: "Thakurgaon", bn: "ঠাকুরগাঁও" }, sub: { en: "Thakurgaon · my birthplace", bn: "ঠাকুরগাঁও · আমার জন্মস্থান" } },
         { districts: ["Dinajpur"], post: "dinajpur", lx: 186, ly: 312, anchor: "middle", tone: "rose", label: { en: "Dinajpur", bn: "দিনাজপুর" }, sub: { en: "Dinajpur · temple and palace", bn: "দিনাজপুর · মন্দির ও রাজবাড়ি" } },
-        { districts: ["Rangpur"], post: "rangpur", lx: 308, ly: 262, tone: "teal", label: { en: "Rangpur", bn: "রংপুর" }, sub: { en: "Rangpur · Tajhat and Vinno Jogot", bn: "রংপুর · তাজহাট ও ভিন্ন জগৎ" } },
+        { districts: ["Rangpur"], post: "rangpur", lx: 262, ly: 262, anchor: "middle", tone: "teal", label: { en: "Rangpur", bn: "রংপুর" }, sub: { en: "Rangpur · Tajhat and Vinno Jogot", bn: "রংপুর · তাজহাট ও ভিন্ন জগৎ" } },
+        { districts: ["Lalmonirhat"], nopost: true, tone: "sage", label: { en: "Lalmonirhat", bn: "লালমনিরহাট" } },
+        { districts: ["Kurigram"], nopost: true, tone: "lav", label: { en: "Kurigram", bn: "কুড়িগ্রাম" } },
+        { districts: ["Gaibandha"], nopost: true, tone: "sky", label: { en: "Gaibandha", bn: "গাইবান্ধা" } },
         { districts: ["Nawabganj"], post: "nawabganj", lx: 24, ly: 410, short: { en: "Chapai", bn: "চাঁপাই" }, tone: "sage", label: { en: "Chapainawabganj", bn: "চাঁপাইনবাবগঞ্জ" }, sub: { en: "Chapainawabganj · my roots", bn: "চাঁপাইনবাবগঞ্জ · আমার শেকড়" } },
         { districts: ["Chittagong"], post: "chattogram", tone: "lav", label: { en: "Chattogram", bn: "চট্টগ্রাম" }, sub: { en: "Chattogram · hills and sea", bn: "চট্টগ্রাম · পাহাড় ও সাগর" } },
         { districts: ["Barisal"], post: "barishal", tone: "gold", label: { en: "Barishal", bn: "বরিশাল" }, sub: { en: "Barishal · gateway to the south", bn: "বরিশাল · দক্ষিণের প্রবেশদ্বার" } },
@@ -913,8 +921,20 @@ window.SITE = {
         { districts: ["Bagerhat", "Satkhira"], post: "sundarban", tone: "teal", dy: 120, label: { en: "Sundarban", bn: "সুন্দরবন" }, sub: { en: "Bagerhat · Satkhira · the forest", bn: "বাগেরহাট · সাতক্ষীরা · বন" } },
         { districts: ["Khulna"], post: "khulna", tone: "lav", dy: -70, label: { en: "Khulna", bn: "খুলনা" }, sub: { en: "Khulna · river port and delta", bn: "খুলনা · নদী-বন্দর ও ব-দ্বীপ" } },
         { districts: ["Rajshahi"], post: "rajshahi", lx: 112, ly: 545, tone: "rose", label: { en: "Rajshahi", bn: "রাজশাহী" }, sub: { en: "Rajshahi · Padma and Barind", bn: "রাজশাহী · পদ্মা ও বরেন্দ্র" } },
+        { districts: ["Natore"], nopost: true, tone: "gold", label: { en: "Natore", bn: "নাটোর" } },
+        { districts: ["Sirajganj"], nopost: true, tone: "rose", label: { en: "Sirajganj", bn: "সিরাজগঞ্জ" } },
+        { districts: ["Pabna"], nopost: true, tone: "sky", label: { en: "Pabna", bn: "পাবনা" } },
         { districts: ["Kushtia"], post: "kushtia", tone: "sage", label: { en: "Kushtia", bn: "কুষ্টিয়া" }, sub: { en: "Kushtia · Lalon and the Padma", bn: "কুষ্টিয়া · লালন ও পদ্মা" } },
-        { districts: ["Bogra"], post: "bogura", lx: 273, ly: 420, anchor: "middle", tone: "soon", soon: true, label: { en: "Bogura", bn: "বগুড়া" }, sub: { en: "Bogura · northern Bangladesh", bn: "বগুড়া · উত্তরবঙ্গ" } }
+        { districts: ["Jessore"], nopost: true, tone: "gold", label: { en: "Jessore", bn: "যশোর" } },
+        { districts: ["Narail"], nopost: true, tone: "sky", label: { en: "Narail", bn: "নড়াইল" } },
+        { districts: ["Bogra"], post: "bogura", lx: 273, ly: 420, anchor: "middle", tone: "soon", soon: true, label: { en: "Bogura", bn: "বগুড়া" }, sub: { en: "Bogura · northern Bangladesh", bn: "বগুড়া · উত্তরবঙ্গ" } },
+        { districts: ["Tangail"], nopost: true, tone: "lav", label: { en: "Tangail", bn: "টাঙ্গাইল" } },
+        { districts: ["Mymensingh"], nopost: true, tone: "gold", label: { en: "Mymensingh", bn: "ময়মনসিংহ" } },
+        { districts: ["Gazipur"], nopost: true, tone: "teal", label: { en: "Gazipur", bn: "গাজীপুর" } },
+        { districts: ["Dhaka"], nopost: true, tone: "rose", label: { en: "Dhaka", bn: "ঢাকা" } },
+        { districts: ["Narsingdi"], nopost: true, tone: "sage", label: { en: "Narsingdi", bn: "নরসিংদী" } },
+        { districts: ["Munshiganj"], nopost: true, tone: "gold", label: { en: "Munshiganj", bn: "মুন্সীগঞ্জ" } },
+        { districts: ["Gopalganj"], nopost: true, tone: "rose", label: { en: "Gopalganj", bn: "গোপালগঞ্জ" } }
       ]
     },
 

@@ -84,22 +84,45 @@
       var hit = {}; M.groups.forEach(function (g, gi) { g.districts.forEach(function (n) { hit[n] = gi; }); });
       var base = G.d.filter(function (d) { return hit[d.n] === undefined; }).map(function (d) { return '<path class="bd" d="' + d.p + '"><title>' + esc(d.n) + '</title></path>'; }).join('');
       var lbls = '';
-      var shapes = M.groups.map(function (g) {
+      var shapes = M.groups.map(function (g, gi) {
         var inner = g.districts.map(function (n) { return byName[n] ? '<path class="bd on ' + g.tone + '" d="' + byName[n].p + '"/>' : ''; }).join('');
         var ds = g.districts.map(function (n) { return byName[n]; }).filter(Boolean), cx = 0, cy = 0;
         ds.forEach(function (d) { cx += d.c[0]; cy += d.c[1]; }); cx = cx / ds.length; cy = cy / ds.length;
         var anchor = 'middle';
         if (g.lx !== undefined) { cx = g.lx; cy = g.ly; anchor = g.anchor || 'start'; }
         else { cx += g.dx || 0; cy += g.dy || 0; cx = Math.max(110, Math.min(G.w - 110, cx)); }
-        lbls += '<text class="bl" x="' + cx.toFixed(0) + '" y="' + cy.toFixed(0) + '" text-anchor="' + anchor + '">' + esc(L(g.short || g.label)) + '</text>';
-        var open = g.soon ? '<g class="bg ' + g.tone + '" aria-label="' + esc(L(g.label)) + '">' : '<a class="bg ' + g.tone + '" href="travel.html?p=' + esc(g.post) + '&lang=' + lang + '" aria-label="' + esc(L(g.label)) + '">';
-        return open + '<title>' + esc(L(g.label)) + '</title>' + inner + (g.soon ? '</g>' : '</a>');
+        var plain = g.soon || g.nopost;
+        if (!g.nopost) lbls += '<text class="bl" x="' + cx.toFixed(0) + '" y="' + cy.toFixed(0) + '" text-anchor="' + anchor + '">' + esc(L(g.short || g.label)) + '</text>';
+        var open = plain ? '<g class="bg ' + g.tone + '" data-g="' + gi + '" tabindex="0" aria-label="' + esc(L(g.label)) + '">' : '<a class="bg ' + g.tone + '" data-g="' + gi + '" href="travel.html?p=' + esc(g.post) + '&lang=' + lang + '" aria-label="' + esc(L(g.label)) + '">';
+        return open + '<title>' + esc(L(g.label)) + '</title>' + inner + (plain ? '</g>' : '</a>');
       }).join('') + lbls;
-      var list = M.groups.map(function (g) {
-        var inner = '<span class="sw ' + g.tone + '"></span><span><b>' + esc(L(g.label)) + '</b><small>' + esc(L(g.sub)) + '</small></span>' + (g.soon ? '' : ic('arrow'));
-        return g.soon ? '<div class="bi soon">' + inner + '</div>' : '<a class="bi lift" href="travel.html?p=' + esc(g.post) + '&lang=' + lang + '">' + inner + '</a>';
+      var nDist = 0, divs = {}; M.groups.forEach(function (g) { g.districts.forEach(function (n) { if (byName[n]) { nDist++; divs[byName[n].v] = 1; } }); });
+      var nDiv = Object.keys(divs).length, nPost = T.posts.filter(function (p) { return !p.soon; }).length, total = G.d.length, bn = lang === 'bn';
+      var num = function (n) { return bn ? String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(d); }) : String(n); };
+      var IN = M.intro || {};
+      var chips = M.groups.map(function (g, gi) {
+        var inner = '<i class="sw ' + (g.tone === 'soon' ? 'pend' : g.tone) + '"></i>' + esc(L(g.label));
+        return (g.soon || g.nopost) ? '<span class="bc' + (g.soon ? ' pend' : '') + '" data-g="' + gi + '" tabindex="0">' + inner + '</span>' : '<a class="bc lift" data-g="' + gi + '" href="travel.html?p=' + esc(g.post) + '&lang=' + lang + '">' + inner + ic('arrow') + '</a>';
       }).join('');
-      return '<div class="bdm rv" id="map"><div class="bdmap"><svg viewBox="0 0 ' + G.w + ' ' + G.h + '" role="img" aria-label="' + esc(L(M.title)) + '"><g class="base">' + base + '</g>' + shapes + '</svg></div><div class="bdl"><p>' + esc(L(M.note)) + '</p>' + list + '<small class="src">' + (lang === 'bn' ? 'জেলার সীমানা: বিবিএস (২০২০)' : 'District boundaries: BBS, 2020') + '</small></div></div>';
+      var stat = function (ico, n, of, lab, pct) { return '<div class="bst">' + ic(ico) + '<b>' + num(n) + (of ? '<small>/' + num(of) + '</small>' : '') + '</b><span>' + lab + '</span>' + (pct !== undefined ? '<em style="--w:' + pct + '%"></em>' : '') + '</div>'; };
+      return '<div class="bdm rv" id="map"><div class="bdmap"><svg viewBox="0 0 ' + G.w + ' ' + G.h + '" role="img" aria-label="' + esc(L(M.title)) + '"><g class="base">' + base + '</g>' + shapes + '</svg><p class="bcap" id="bcap" aria-live="polite">' + esc(L(M.note)) + '</p></div>' +
+        '<div class="bdside"><h3 class="bq">' + esc(L(IN.quote || M.title)) + '</h3>' + (IN.sub ? '<p class="bsub">' + esc(L(IN.sub)) + '</p>' : '') +
+        '<div class="bstats">' + stat('map', nDist, total, bn ? 'জেলা ঘোরা' : 'districts visited', Math.round(nDist / total * 100)) + stat('compass', nDiv, 8, bn ? 'বিভাগ' : 'divisions') + stat('book', nPost, 0, bn ? 'ভ্রমণ-গল্প' : 'travel stories') + '</div>' +
+        '<div class="bchips">' + chips + '</div><small class="src">' + (bn ? 'জেলার সীমানা: বিবিএস (২০২০)' : 'District boundaries: BBS, 2020') + '</small></div></div>';
+    }
+    function bindMap() {
+      var M = T.map; if (!M) return;
+      var cap = $('#bcap'), base = cap ? cap.textContent : '';
+      function on(gi, yes) {
+        $$('#map [data-g="' + gi + '"]').forEach(function (el) { el.classList.toggle('hl', yes); });
+        if (cap) cap.textContent = yes ? L(M.groups[gi].label) : base;
+      }
+      $$('#map [data-g]').forEach(function (el) {
+        var gi = +el.getAttribute('data-g');
+        ['mouseenter', 'focus'].forEach(function (ev) { el.addEventListener(ev, function () { on(gi, true); }); });
+        ['mouseleave', 'blur'].forEach(function (ev) { el.addEventListener(ev, function () { on(gi, false); }); });
+        el.addEventListener('touchstart', function () { $$('#map .hl').forEach(function (x) { x.classList.remove('hl'); }); on(gi, true); }, { passive: true });
+      });
     }
     var tr = T.posts.filter(function (x) { return x.id === id && !x.soon; })[0];
     if (tr) {
@@ -133,6 +156,7 @@
         travelMap() + '</div></section>' +
         U.band('New stories are on the way', 'I add a post after every trip, in English and in Bangla. In the meantime, the photography gallery has frames from many of these places.', '<a class="btn pri" href="photography.html">' + ic('camera') + ' Open the gallery</a>' + (S.links.instagram ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(S.links.instagram) + '">' + ic('insta') + ' Instagram</a>' : ''));
     }
+    if (document.body.classList.contains('travel-index')) bindMap();
     $$('#lang button').forEach(function (b) { b.addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('lang', b.dataset.l); location.href = u.toString(); }); });
   }
 
