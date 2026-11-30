@@ -134,3 +134,7 @@ g.bg:focus-visible .bd.on{filter:brightness(.8)}
 @media (prefers-reduced-motion:reduce){.bg.hl .bd.on{animation:none}}
 @media(max-width:860px){.bdm{grid-template-columns:1fr;max-width:520px;gap:28px}.bdside{padding:0}.bq{font-size:1.5rem}}
 @media(max-width:420px){.bstats{gap:8px}.bst{padding:12px 10px 14px}.bst b{font-size:1.5rem}.bst>span{font-size:.74rem}}
+
+/* v22 · travel post photos: one standard size (about 600px wide, 4:3) */
+.post .pfig{max-width:620px;margin:30px auto}
+.post .pfig img{aspect-ratio:4/3;object-fit:cover}
