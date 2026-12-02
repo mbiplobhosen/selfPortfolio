@@ -187,3 +187,49 @@ g.bg:focus-visible .bd.on{filter:brightness(.8)}
 @media(max-width:1100px){.kgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.kgrid{grid-template-columns:repeat(2,1fr);gap:12px}.sgal.n3,.sgal.n2{grid-template-columns:1fr}.ddm.wide{min-width:0}}
 @media(max-width:520px){.kgrid{grid-template-columns:1fr}}
+
+/* v26 · software detail: what it is, flow, workflow, applications; screenshots in the sidebar */
+.ps>div:last-child{min-width:0;flex:1}
+.ps p+p{margin-top:10px}
+.flow{display:grid;grid-template-columns:1fr 34px minmax(130px,.8fr) 34px 1fr;gap:10px;align-items:center;margin:6px 0 4px;padding:22px 0;border-bottom:1px solid var(--line)}
+.flow .fc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);align-self:stretch}
+.flow .fc h4{display:flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.flow .fc h4 svg{width:16px;height:16px}
+.flow .fc.out h4{color:#8A6A3E}
+.flow .fc ul{display:grid;gap:6px;font-size:.88rem;color:#33434C}
+.flow .fc li{position:relative;padding-left:14px}
+.flow .fc li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.flow .fc.out li::before{background:#B58B55}
+.flow .fa{display:grid;place-items:center;color:#B58B55}
+.flow .fa svg{width:26px;height:26px}
+.flow .fm{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 12px;border-radius:20px;background:linear-gradient(160deg,#EAF3F1,#fff);border:1px solid #CFE3DF}
+.flow .fm strong{font-family:var(--serif);font-size:1.05rem;line-height:1.2}
+.flow .fm small{color:var(--mute);font-size:.76rem}
+.wf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px;counter-reset:none}
+.wf li{position:relative;display:grid;gap:4px;align-content:start;padding:14px 14px 14px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.wf li b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:.82rem;margin-bottom:4px}
+.wf li strong{font-size:.95rem;line-height:1.25}
+.wf li span{font-size:.83rem;color:var(--mute);line-height:1.4}
+.wf li:not(:last-child)::after{content:"";position:absolute;top:27px;right:-13px;width:14px;height:2px;background:#B58B55;z-index:1}
+.ug{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.ui{display:flex;gap:12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.ui h4{font-size:.95rem;margin-bottom:3px}
+.ui p{font-size:.85rem;color:var(--mute);margin:0}
+.side .sgh{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);padding:2px 2px 8px}
+.side .sgh svg{width:16px;height:16px}
+.side .sgh small{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;color:var(--mute)}
+.side .sgal{grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.side .sgal .sg{grid-column:auto;border-width:3px;border-radius:12px}
+.side .sgal .sg:first-child{grid-column:1/-1}
+.side .sgal.n2 .sg{grid-column:1/-1}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.flow .fa{transform:rotate(90deg)}.wf li:not(:last-child)::after{display:none}}
+@media(max-width:760px){.ug{grid-template-columns:1fr}.side .sgal.n3,.side .sgal.n2{grid-template-columns:1fr 1fr}.side .sgal.n2 .sg{grid-column:1/-1}}
+.side>.sgh{padding:2px 2px 8px;border:0;gap:8px}
+.side>.sgh small{display:inline;font-size:.72rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--mute)}
+.side>.sgal{display:grid;padding:0;gap:8px;border:0;margin:0 0 10px;align-items:stretch}
+.side>div.sgal+div{border-top:0}
+.wf.n6,.wf.n3,.wf.n9{grid-template-columns:repeat(3,1fr)}
+.wf.n4{grid-template-columns:repeat(4,1fr)}
+.wf.n5{grid-template-columns:repeat(5,1fr)}
+.wf.n8{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.wf.n3,.wf.n4,.wf.n5,.wf.n6,.wf.n8,.wf.n9{grid-template-columns:repeat(2,1fr)}}
