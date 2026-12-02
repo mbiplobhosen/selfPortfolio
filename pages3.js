@@ -128,11 +128,12 @@
     if (tr) {
       document.title = L(tr.title) + ' — ' + S.name;
       var meta = '<div class="pmeta">' + [['cal', fdate(tr.date) || tr.when], ['pin', tr.place], ['clock', readTxt(tr)]].filter(function (m) { return m[1]; }).map(function (m) { return '<span>' + ic(m[0]) + esc(m[1]) + '</span>'; }).join('') + '</div>';
+      var figN = 0;
       var body = LA(tr.body).map(function (s) {
         s = String(s);
         if (s.indexOf('## ') === 0) return '<h2>' + esc(s.slice(3)) + '</h2>';
         if (s.indexOf('> ') === 0) return '<blockquote>' + ic('quote') + '<p>' + esc(s.slice(2)) + '</p></blockquote>';
-        if (s.indexOf('img:') === 0) { var a = s.slice(4).split('|'); return '<figure class="pfig">' + pic(a[0], a[1] || '', 'compass', '', 'sky') + (a[1] ? '<figcaption>' + esc(a[1]) + '</figcaption>' : '') + '</figure>'; }
+        if (s.indexOf('img:') === 0) { var a = s.slice(4).split('|'); figN++; return '<figure class="pfig ' + (figN % 2 ? 'fr' : 'fl') + '">' + pic(a[0], a[1] || '', 'compass', '', 'sky') + (a[1] ? '<figcaption>' + esc(a[1]) + '</figcaption>' : '') + '</figure>'; }
         return '<p>' + esc(s) + '</p>';
       }).join('');
       var idx = T.posts.indexOf(tr), prev = T.posts[idx - 1], next = T.posts[idx + 1];

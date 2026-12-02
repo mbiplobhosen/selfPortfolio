@@ -36,17 +36,42 @@
   }
 
   /* ---------- Projects ---------- */
+  /* ক্রম: চলমান আগে, তারপর সময় অনুযায়ী (সাম্প্রতিক আগে); sort = YYYYMM */
+  function ordered(list) {
+    return list.map(function (p, i) { return [p, i]; }).sort(function (a, b) {
+      var x = a[0], y = b[0];
+      if (!!x.ongoing !== !!y.ongoing) return y.ongoing ? 1 : -1;
+      if ((y.sort || 0) !== (x.sort || 0)) return (y.sort || 0) - (x.sort || 0);
+      return a[1] - b[1];
+    }).map(function (a) { return a[0]; });
+  }
   function projects() {
-    var P = S.projects, kinds = [['all', 'All', 'folder'], ['research', 'Research', 'flask'], ['consulting', 'Consulting', 'briefcase'], ['tool', 'Tools', 'code'], ['web', 'Web', 'globe'], ['media', 'Media', 'video']];
-    var count = function (k) { return k === 'all' ? P.length : P.filter(function (p) { return p.kind === k; }).length; };
-    var feat = P.filter(function (p) { return p.featured; })[0];
-    $('#app').innerHTML = phead('folder', 'Projects', 'Projects, studies and tools in the making', 'Funded research, consulting studies, a documentary and tools I am building. Each card opens the full story, and photos and results are added as every project matures. Journal articles live on the Research page.', '', '', ['bolt', 'leaf']) +
-      '<section><div class="wrap">' + sh('All projects', 'What I am <em>working on</em>', '') +
-      '<div class="tabs" id="jt">' + kinds.filter(function (k) { return count(k[0]); }).map(function (k, i) { return '<button' + (i ? '' : ' class="on"') + ' data-k="' + k[0] + '">' + ic(k[2]) + k[1] + ' <small>' + count(k[0]) + '</small></button>'; }).join('') + '</div>' +
-      '<div class="cards c3" id="pj"></div></div></section>' + U.ctaBand();
-    function draw(k) { $('#pj').innerHTML = P.filter(function (p) { return k === 'all' || p.kind === k; }).map(function (p) { return U.projectCard(p).replace(' rv"', ' rv in"'); }).join(''); }
-    draw('all');
-    $$('#jt button').forEach(function (b) { b.addEventListener('click', function () { $$('#jt button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(b.dataset.k); }); });
+    var P = S.projects, K = S.projectKinds || [], c = param('c');
+    var kind = K.filter(function (k) { return k.id === c; })[0];
+    var inKind = function (id) { return ordered(P.filter(function (p) { return p.kind === id; })); };
+    var card = function (p) { return U.projectCard(p).replace(' rv"', ' rv in"'); };
+    if (c === 'all' || kind) {
+      var list = kind ? inKind(kind.id) : ordered(P);
+      var chips = '<a class="kchip' + (kind ? '' : ' on') + '" href="projects.html?c=all">' + ic('folder') + 'All <small>' + P.length + '</small></a>' + K.map(function (k) {
+        var n = P.filter(function (p) { return p.kind === k.id; }).length;
+        return n ? '<a class="kchip' + (kind && kind.id === k.id ? ' on' : '') + '" href="projects.html?c=' + esc(k.id) + '">' + ic(k.icon) + esc(k.label) + ' <small>' + n + '</small></a>' : '';
+      }).join('');
+      document.title = (kind ? kind.label : 'All projects') + ' — ' + S.name;
+      $('#app').innerHTML = phead(kind ? kind.icon : 'folder', 'Projects', kind ? kind.label : 'All projects', kind ? kind.line + '. Ongoing work comes first, then the rest from the most recent.' : 'Everything in one place. Ongoing work comes first, then the rest from the most recent.', '', '<a class="crumb" href="projects.html">' + ic('back') + ' Projects</a><br>', ['bolt', 'leaf']) +
+        '<section><div class="wrap"><div class="kchips">' + chips + '</div><div class="cards c3 kl">' + list.map(card).join('') + '</div></div></section>' + U.ctaBand();
+      return;
+    }
+    var on = ordered(P.filter(function (p) { return p.ongoing; }));
+    var kcard = function (k) {
+      var l = inKind(k.id); if (!l.length) return '';
+      var top = l.slice(0, 3).map(function (p) { return '<li>' + esc(p.title) + '</li>'; }).join('');
+      return '<a class="kc lift rv in t-' + (k.tone || 'teal') + '" href="projects.html?c=' + esc(k.id) + '"><div class="kt">' + ib(k.icon, k.tone, 'lg') + '<b class="kn">' + l.length + '</b></div><h3>' + esc(k.label) + '</h3><p>' + esc(k.line) + '</p><ul>' + top + (l.length > 3 ? '<li class="mo">+ ' + (l.length - 3) + ' more</li>' : '') + '</ul><span class="more">Browse ' + ic('arrow') + '</span></a>';
+    };
+    $('#app').innerHTML = phead('folder', 'Projects', 'Projects, studies and software', 'What I am working on now, and everything I have built, grouped by type. Journal articles live on the Research page.', '', '', ['bolt', 'leaf']) +
+      '<section><div class="wrap">' + sh('Now', 'What I am <em>working on</em>', 'Ongoing projects and software in active development.') +
+      '<div class="cards c4">' + on.map(card).join('') + '</div></div></section>' +
+      '<section class="tint"><div class="wrap">' + sh('By type', 'Browse by <em>type</em>', 'Open a type to see every project in it, with the latest first.') +
+      '<div class="kgrid">' + K.map(kcard).join('') + '</div><p class="kall"><a class="btn" href="projects.html?c=all">' + ic('folder') + ' See all ' + P.length + ' projects</a></p></div></section>' + U.ctaBand();
   }
   function projectDetail() {
     var p = S.projects.filter(function (x) { return x.id === param('p'); })[0];
@@ -55,20 +80,37 @@
     var sec = function (h, t, i) { return t ? '<div class="ps rv">' + ib(i, '', '') + '<div><h3>' + h + '</h3><p>' + esc(t) + '</p></div></div>' : ''; };
     var fullT = p.fullTitle ? '<div class="ps rv">' + ib('file', 'gold', '') + '<div><h3>Project title</h3><p>' + esc(p.fullTitle) + '</p></div></div>' : '';
     var finds = (p.findings && p.findings.length) ? '<div class="ps rv">' + ib('star', 'gold', '') + '<div><h3>Key findings</h3>' + U.listHTML(p.findings) + '</div></div>' : '';
-    var toolz = (p.tools && p.tools.length) ? '<div class="ps rv">' + ib('tools', 'sky', '') + '<div><h3>Tools and methods</h3><div class="tags">' + tags(p.tools) + '</div></div></div>' : '';
+    var toolz = (p.tools && p.tools.length) ? '<div class="ps rv">' + ib('tools', 'sky', '') + '<div><h3>' + (p.kind === 'software' ? 'Built with' : 'Tools and methods') + '</h3><div class="tags">' + tags(p.tools) + '</div></div></div>' : '';
     var ack = p.ack ? '<div class="note rv" style="margin-top:22px">' + ic('award') + ' ' + esc(p.ack) + '</div>' : '';
     var rel = (p.related || []).map(function (id) { return S.projects.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     var relH = rel.length ? '<div class="ps rv">' + ib('folder', '', '') + '<div><h3>Related projects</h3><div class="mats">' + rel.map(function (r) { return '<a href="project.html?p=' + esc(r.id) + '">' + ic('arrow') + esc(r.title) + '</a>'; }).join('') + '</div></div></div>' : '';
     var mats = (p.materials && p.materials.length) ? '<div class="ps rv">' + ib('ext', 'sky', '') + '<div><h3>Materials</h3><div class="mats">' + p.materials.map(function (m) { return '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + ic('ext') + esc(m.label) + '</a>'; }).join('') + '</div></div></div>' : '';
     var vid = p.video ? '<div class="ps rv">' + ib('video', 'rose', '') + '<div><h3>Watch</h3><div class="mats"><a href="' + esc(p.video) + '" target="_blank" rel="noopener">' + ic('video') + ' Watch the video</a></div></div></div>' : '';
     var rows = [['Status', p.statusLabel, 'check'], ['Period', p.period, 'cal'], ['My role', p.role, 'user'], ['Lead', p.lead, 'users'], ['Institution', p.org, 'pin']].filter(function (r) { return r[1]; });
-    var others = S.projects.filter(function (x) { return x.id !== p.id; }).slice(0, 3);
-    $('#app').innerHTML = phead('folder', 'Project', p.title, p.summary, '<div class="tags" style="margin-top:20px">' + tags(p.tags) + '</div>', '<a class="crumb" href="projects.html">' + ic('back') + ' All projects</a><br>', ['bolt', 'leaf']) +
-      '<section><div class="wrap pd"><div><div class="figure">' + pic(p.photo || p.map, p.title, p.art || 'folder', '', U.KT[p.kind] || '') + '</div>' + (p.photoNote ? '<p class="visual-note">' + esc(p.photoNote) + '</p>' : '') + (p.gallery && p.gallery.length ? '<div class="imgs shots">' + p.gallery.map(function (f) { return '<div>' + pic(f, p.title, 'camera') + '</div>'; }).join('') + '</div>' : '') +
-      fullT + sec('The problem', p.problem, 'target') + sec('Approach', p.method, 'layers') + (p.workflow ? U.visualFigure(p.workflow, p.title + ' workflow', 'Method overview based on the project description.') : '') + toolz + sec('Results', p.results, 'chart') + finds + vid +
+    var sw = p.kind === 'software';
+    var feats = (p.features && p.features.length) ? '<div class="ps rv">' + ib('bolt', 'gold', '') + '<div><h3>What it does</h3>' + U.listHTML(p.features) + '</div></div>' : '';
+    var shots = sw ? [p.photo].concat(p.gallery || []).filter(Boolean) : [];
+    var sgal = shots.length ? '<div class="sgal n' + shots.length + '">' + shots.map(function (f, i) { return '<button type="button" class="sg" data-i="' + i + '" aria-label="Enlarge screenshot ' + (i + 1) + '">' + pic(f, p.title + ' screenshot ' + (i + 1), 'camera') + '</button>'; }).join('') + '</div>' : '';
+    var kindObj = (S.projectKinds || []).filter(function (k) { return k.id === p.kind; })[0];
+    var others = ordered(S.projects.filter(function (x) { return x.id !== p.id && x.kind === p.kind; })).concat(ordered(S.projects.filter(function (x) { return x.id !== p.id && x.kind !== p.kind; }))).slice(0, 3);
+    $('#app').innerHTML = phead('folder', 'Project', p.title, p.summary, '<div class="tags" style="margin-top:20px">' + tags(p.tags) + '</div>', '<a class="crumb" href="projects.html' + (kindObj ? '?c=' + esc(kindObj.id) : '') + '">' + ic('back') + ' ' + (kindObj ? esc(kindObj.label) : 'All projects') + '</a><br>', ['bolt', 'leaf']) +
+      '<section><div class="wrap pd"><div>' + (sw ? sgal : '<div class="figure">' + pic(p.photo || p.map, p.title, p.art || 'folder', '', U.KT[p.kind] || '') + '</div>') + (p.photoNote ? '<p class="visual-note">' + esc(p.photoNote) + '</p>' : '') + (!sw && p.gallery && p.gallery.length ? '<div class="imgs shots">' + p.gallery.map(function (f) { return '<div>' + pic(f, p.title, 'camera') + '</div>'; }).join('') + '</div>' : '') +
+      fullT + feats + sec('The problem', p.problem, 'target') + sec('Approach', p.method, 'layers') + (p.workflow ? U.visualFigure(p.workflow, p.title + ' workflow', 'Method overview based on the project description.') : '') + toolz + sec('Results', p.results, 'chart') + finds + vid +
       mats + relH + ack + '</div>' +
       '<aside class="side">' + rows.map(function (r) { return '<div>' + ib(r[2]) + '<span><small>' + r[0] + '</small>' + esc(r[1]) + '</span></div>'; }).join('') + '</aside></div></section>' +
       '<section class="tint"><div class="wrap">' + sh('More', 'Other <em>projects</em>', '') + '<div class="cards c3">' + others.map(U.projectCard).join('') + '</div></div></section>' + U.ctaBand();
+    if (shots.length) {
+      var open = function (i) {
+        var o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Screenshot');
+        var show = function () { o.innerHTML = '<button class="x" type="button" aria-label="Close">×</button><img src="' + esc(shots[i]) + '" alt="' + esc(p.title) + ' screenshot ' + (i + 1) + '">' + (shots.length > 1 ? '<button class="pv" type="button" aria-label="Previous">‹</button><button class="nx" type="button" aria-label="Next">›</button>' : ''); };
+        var close = function () { o.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); };
+        var step = function (d) { i = (i + d + shots.length) % shots.length; show(); };
+        var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); };
+        show(); document.body.appendChild(o); document.body.style.overflow = 'hidden'; document.addEventListener('keydown', key);
+        o.addEventListener('click', function (e) { var t = e.target; if (t === o || t.classList.contains('x')) close(); else if (t.classList.contains('pv')) step(-1); else if (t.classList.contains('nx')) step(1); });
+      };
+      $$('.sgal .sg').forEach(function (b) { b.addEventListener('click', function () { open(+b.dataset.i); }); });
+    }
   }
 
   U.pages.research = research; U.pages.projects = projects; U.pages.project = projectDetail;

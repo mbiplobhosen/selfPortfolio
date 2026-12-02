@@ -64,12 +64,24 @@
   var cvBtn = function (c) { return S.cv ? '<a class="btn ' + (c || '') + '" href="' + esc(S.cv) + '" download>' + ic('dl') + ' Download CV</a>' : ''; };
 
   /* ---------- নেভিগেশন ও ফুটার ---------- */
-  var NAV = [['index.html', 'Home', 'home', 'home'], ['about.html', 'About', 'user', 'about'], ['experience.html', 'Experience', 'briefcase', 'experience'], ['skills.html', 'Skills', 'tools', 'skills'], ['research.html', 'Research', 'flask', 'research'], ['projects.html', 'Projects', 'folder', 'projects']];
+  var NAV = [['index.html', 'Home', 'home', 'home'], ['about.html', 'About', 'user', 'about'], ['experience.html', 'Experience', 'briefcase', 'experience'], ['skills.html', 'Skills', 'tools', 'skills'], ['research.html', 'Research', 'flask', 'research']];
+  /* Projects ড্রপডাউন: ধরনগুলো content.js-এর projectKinds থেকে আসে */
+  function projDD(cur) {
+    var K = S.projectKinds || [], P = S.projects, c = new URLSearchParams(location.search).get('c');
+    var on = cur === 'projects';
+    var cnt = function (id) { return P.filter(function (p) { return p.kind === id; }).length; };
+    var items = '<a href="projects.html"' + (on && !c ? ' class="on"' : '') + '>' + ib('folder', '') + '<span><b>All projects</b><small>' + P.length + ' projects, software and studies</small></span></a>' +
+      K.map(function (k) {
+        return '<a href="projects.html?c=' + esc(k.id) + '"' + (on && c === k.id ? ' class="on"' : '') + '>' + ib(k.icon, k.tone) + '<span><b>' + esc(k.label) + '</b><small>' + cnt(k.id) + ' · ' + esc(k.line) + '</small></span></a>';
+      }).join('');
+    return '<div class="dd' + (on ? ' on' : '') + '"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false">' + ic('folder') + 'Projects' + ic('chevd', 'cv') + '</button><div class="ddm wide">' + items + '</div></div>';
+  }
   function nav() {
     var cur = document.body.dataset.page; if (cur === 'project') cur = 'projects';
     var L = S.lens, lensOn = (cur === 'photography' || cur === 'travel');
     $('#nav').innerHTML = '<header class="nav"><div class="wrap"><a class="logo" href="index.html" aria-label="' + esc(S.name) + ' — home" title="' + esc(S.name) + '"><span class="av"><img src="photos/avatar.jpg" alt=""></span><span class="lm">' + ic('drop') + '</span></a>' +
       '<nav class="nl" id="nl" aria-label="Main">' + NAV.map(function (n) { return '<a href="' + n[0] + '"' + (n[3] === cur ? ' class="on"' : '') + '>' + ic(n[2]) + n[1] + '</a>'; }).join('') +
+      projDD(cur) +
       '<div class="dd' + (lensOn ? ' on' : '') + '"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false">' + ic('camera') + esc(L.name) + ic('chevd', 'cv') + '</button><div class="ddm">' +
       '<a href="photography.html"' + (cur === 'photography' ? ' class="on"' : '') + '>' + ib('camera', 'gold') + '<span><b>' + esc(L.photography) + '</b><small>Gallery and albums</small></span></a>' +
       '<a href="travel.html"' + (cur === 'travel' ? ' class="on"' : '') + '>' + ib('compass', 'sky') + '<span><b>' + esc(L.travel) + '</b><small>Stories and photographs</small></span></a></div></div>' +
@@ -90,9 +102,12 @@
       if (e.key === 'Escape' && $('#nl').classList.contains('open')) { closeMenu(); $('#bg').focus(); }
     });
     window.matchMedia('(min-width:1101px)').addEventListener('change', function (e) { if (e.matches) closeMenu(); });
-    var dd = $('.dd'), btn = $('.ddb');
-    btn.addEventListener('click', function (e) { e.stopPropagation(); var o = dd.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
-    document.addEventListener('click', function () { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+    var dds = $$('.dd');
+    dds.forEach(function (dd) {
+      var btn = $('.ddb', dd);
+      btn.addEventListener('click', function (e) { e.stopPropagation(); var o = !dd.classList.contains('open'); dds.forEach(function (x) { x.classList.remove('open'); $('.ddb', x).setAttribute('aria-expanded', 'false'); }); if (o) { dd.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); } });
+    });
+    document.addEventListener('click', function () { dds.forEach(function (x) { x.classList.remove('open'); $('.ddb', x).setAttribute('aria-expanded', 'false'); }); });
   }
   function footer() {
     var L = S.lens;
@@ -292,9 +307,9 @@
   /* কার্ডের ওপরের ছবি-আঁকা অংশ + popup বাঁধার attribute */
   function btn(o) { return ' tabindex="0" role="button" data-info="' + reg(o) + '"'; }
 
-  var KT = { research: '', consulting: 'gold', tool: 'sky', media: 'rose', web: 'sand' };
+  var KT = { research: '', consulting: 'gold', software: 'sky', media: 'rose', web: 'sand' };
   function projectCard(p) {
-    return '<a class="card pcard lift rv" href="project.html?p=' + esc(p.id) + '"><div class="tw"><div class="thumb">' + pic(p.photo || p.map, p.title, p.art || 'folder', p.id === 'kuakata-research' ? 'kuakata-cover' : '', KT[p.kind] || '') + '</div><span class="chip st">' + esc(p.statusLabel) + '</span></div>' +
+    return '<a class="card pcard lift rv" href="project.html?p=' + esc(p.id) + '"><div class="tw"><div class="thumb">' + pic(p.photo || p.map, p.title, p.art || 'folder', p.id === 'kuakata-research' ? 'kuakata-cover' : (p.kind === 'software' ? 'shot' : ''), KT[p.kind] || '') + '</div><span class="chip st">' + esc(p.statusLabel) + '</span></div>' +
       '<div class="cb"><h3>' + esc(p.title) + '</h3><p class="clamp">' + esc(p.summary) + '</p><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div><span class="more">' + (p.period ? esc(p.period) + ' · ' : '') + 'View project ' + ic('arrow') + '</span></div></a>';
   }
   function statsHTML() {
