@@ -309,8 +309,8 @@
 
   var KT = { research: '', consulting: 'gold', software: 'sky', media: 'rose', web: 'sand' };
   function projectCard(p) {
-    return '<a class="card pcard lift rv" href="project.html?p=' + esc(p.id) + '"><div class="tw"><div class="thumb">' + pic(p.photo || p.map, p.title, p.art || 'folder', p.id === 'kuakata-research' ? 'kuakata-cover' : (p.kind === 'software' ? 'shot' : ''), KT[p.kind] || '') + '</div><span class="chip st">' + esc(p.statusLabel) + '</span></div>' +
-      '<div class="cb"><h3>' + esc(p.title) + '</h3><p class="clamp">' + esc(p.summary) + '</p><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div><span class="more">' + (p.period ? esc(p.period) + ' · ' : '') + 'View project ' + ic('arrow') + '</span></div></a>';
+    return '<a class="card pcard lift rv" href="project.html?p=' + esc(p.id) + '"><div class="tw"><div class="thumb">' + pic(p.photo || p.map, p.title, p.art || 'folder', p.id === 'kuakata-research' ? 'kuakata-cover' : (p.kind === 'software' ? 'shot' : ''), KT[p.kind] || '') + '</div>' + (p.kind === 'software' ? (p.ongoing ? '<span class="chip st r">Ongoing</span>' : '') : '<span class="chip st">' + esc(p.statusLabel) + '</span>') + '</div>' +
+      '<div class="cb"><h3>' + esc(p.title) + '</h3><p class="clamp">' + esc(p.summary) + '</p><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div><span class="more">' + (p.kind === 'software' ? esc(String(p.statusLabel || '').replace(/^Ongoing · /, '').split(' · ')[0]) + ' · ' : (p.period ? esc(p.period) + ' · ' : '')) + 'View project ' + ic('arrow') + '</span></div></a>';
   }
   function statsHTML() {
     return '<section class="stats"><div class="wrap"><div class="grid">' + S.stats.map(function (s, i) {

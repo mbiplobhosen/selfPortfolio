@@ -233,3 +233,4 @@ g.bg:focus-visible .bd.on{filter:brightness(.8)}
 .wf.n5{grid-template-columns:repeat(5,1fr)}
 .wf.n8{grid-template-columns:repeat(4,1fr)}
 @media(max-width:760px){.wf.n3,.wf.n4,.wf.n5,.wf.n6,.wf.n8,.wf.n9{grid-template-columns:repeat(2,1fr)}}
+.pcard .chip.st.r{left:auto;right:14px}
