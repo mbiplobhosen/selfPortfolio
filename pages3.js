@@ -138,13 +138,20 @@
       }).join('');
       var idx = T.posts.indexOf(tr), prev = T.posts[idx - 1], next = T.posts[idx + 1];
       var pn = function (t, dir) { return t ? '<a class="pn ' + dir + '" href="travel.html?p=' + esc(t.id) + '&lang=' + lang + '">' + (dir === 'p' ? ic('back') : '') + '<span><small>' + (dir === 'p' ? (lang === 'bn' ? 'আগের গল্প' : 'Previous story') : (lang === 'bn' ? 'পরের গল্প' : 'Next story')) + '</small>' + esc(L(t.title)) + '</span>' + (dir === 'n' ? ic('arrow') : '') + '</a>' : '<span></span>'; };
+      var nPh = LA(tr.body).filter(function (x) { return String(x).indexOf('img:') === 0; }).length + (tr.photos ? tr.photos.length : 0);
+      var grows = [[lang === 'bn' ? 'জায়গা' : 'Place', tr.place, 'pin'], [lang === 'bn' ? 'অঞ্চল' : 'Region', L(tr.region), 'compass'], [lang === 'bn' ? 'কখন' : 'When', fdate(tr.date) || tr.when, 'cal'], [lang === 'bn' ? 'পাঠের সময়' : 'Reading time', readTxt(tr), 'clock'], [lang === 'bn' ? 'ছবি' : 'Photos', nPh ? String(nPh) : '', 'camera']].filter(function (r) { return r[1]; });
+      var glance = '<aside class="side tside"><div class="sgh">' + ic('compass') + ' ' + (lang === 'bn' ? 'এক নজরে' : 'At a glance') + '</div>' + grows.map(function (r) { return '<div>' + ib(r[2]) + '<span><small>' + esc(r[0]) + '</small>' + esc(r[1]) + '</span></div>'; }).join('') +
+        '<div class="tmap"><a href="travel.html?lang=' + lang + '#map">' + ic('map') + '<span>' + (lang === 'bn' ? 'ভ্রমণের মানচিত্রে দেখুন' : 'See it on the travel map') + '</span>' + ic('arrow') + '</a></div></aside>';
+      var others = T.posts.filter(function (x) { return x !== tr && !x.soon; });
+      var rot = others.filter(function (x) { return T.posts.indexOf(x) > idx; }).concat(others.filter(function (x) { return T.posts.indexOf(x) < idx; })).slice(0, 3);
+      var moreH = rot.length ? '<section class="tint"><div class="wrap">' + sh(lang === 'bn' ? 'আরও' : 'More', lang === 'bn' ? 'আরও <em>গল্প</em>' : 'More <em>stories</em>', '') + '<div class="cards c3">' + rot.map(card).join('') + '</div></div></section>' : '';
       $('#app').innerHTML = phead('compass', (lang === 'bn' ? 'ভ্রমণ · ' : 'Travel · ') + L(tr.region), L(tr.title), L(tr.summary), meta + '<div style="margin-top:18px">' + langSw + '</div>', '<a class="crumb" href="travel.html?lang=' + lang + '">' + ic('back') + ' ' + (lang === 'bn' ? 'সব গল্প' : 'All stories') + '</a>' + U.lensSwitch('travel'), ['pin', 'mountain']) +
-        '<section><div class="wrap"><article class="post' + cls + '"><div class="figure">' + pic(tr.cover, L(tr.title), tr.art || 'compass', '', tr.tone === undefined ? 'sky' : tr.tone) + '</div>' + body +
+        '<section><div class="wrap tpd"><article class="post' + cls + '"><div class="figure">' + pic(tr.cover, L(tr.title), tr.art || 'compass', '', tr.tone === undefined ? 'sky' : tr.tone) + '</div>' + body +
         (tr.photos && tr.photos.length ? '<div class="masonry pgal">' + tr.photos.map(function (f) { return '<div class="gi">' + pic(f, L(tr.title), 'camera') + '</div>'; }).join('') + '</div>' : '') +
         (tr.tags && tr.tags.length ? '<div class="tags" style="margin-top:30px">' + tags(tr.tags) + '</div>' : '') +
         ((tr.related && tr.related.length) ? '<div class="row" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">' + tr.related.map(function (r) { return '<a class="btn pri sm" href="' + esc(r.href) + '">' + ic('flask') + ' ' + esc(L(r.label)) + '</a>'; }).join('') + '</div>' : '') +
         '<div class="bdnote">' + (lang === 'bn' ? 'ভ্রমণের মানচিত্র দেখুন' : 'See the travel map') + ': <a href="travel.html?lang=' + lang + '#map">' + (lang === 'bn' ? 'যেসব জায়গায় গিয়েছি' : 'Places I have been') + '</a></div>' +
-        '<div class="pns">' + pn(prev, 'p') + pn(next, 'n') + '</div></article></div></section>';
+        '<div class="pns">' + pn(prev, 'p') + pn(next, 'n') + '</div></article>' + glance + '</div></section>' + moreH;
     } else {
       document.body.classList.add('travel-index');
       var posts = T.posts, real = posts.filter(function (p) { return !p.soon; }), feat = real[0] || posts[0], rest = real.filter(function (p) { return p !== feat; });
